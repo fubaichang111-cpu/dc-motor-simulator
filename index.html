@@ -1,0 +1,48 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>直流电机转速模拟器</title>
+<style>
+  body{font-family:system-ui,sans-serif;max-width:640px;margin:40px auto;padding:0 20px;background:#0f172a;color:#e2e8f0}
+  h1{font-size:24px} label{display:block;margin:24px 0 8px}
+  input[type=range]{width:100%} .grid{display:grid;grid-template-columns:repeat(3,1fr);gap:12px;margin-top:28px}
+  .card{background:#1e293b;border-radius:12px;padding:16px;text-align:center}
+  .num{font-size:28px;font-weight:700} .unit{opacity:.7;font-size:13px}
+  #warn{display:none;margin-top:20px;background:#7f1d1d;border-radius:12px;padding:14px}
+</style>
+</head>
+<body>
+<h1>⚙️ 直流电机转速模拟器</h1>
+<p>拖动滑杆，看看电压和负载怎么影响电机。</p>
+<label>电压 <span id="vLabel">12</span> V</label>
+<input id="voltage" type="range" min="0" max="24" value="12" step="0.5">
+<label>负载 <span id="lLabel">30</span>%</label>
+<input id="load" type="range" min="0" max="100" value="30">
+<div class="grid">
+  <div class="card"><div class="num" id="rpm">0</div><div class="unit">转速 rpm</div></div>
+  <div class="card"><div class="num" id="amp">0</div><div class="unit">电流 A</div></div>
+  <div class="card"><div class="num" id="temp">0</div><div class="unit">温度估算 °C</div></div>
+</div>
+<div id="warn">⚠️ 负载过高：接近堵转，电流和温度都在冲高，真实电机这样会过热甚至烧毁。</div>
+<script>
+const $=id=>document.getElementById(id);
+function update(){
+  const v=+$('voltage').value, load=+$('load').value/100;
+  $('vLabel').textContent=v; $('lLabel').textContent=Math.round(load*100);
+  // 简化模型：空载转速约 250 rpm/V，负载拉低转速并抬高电流
+  const rpm=Math.max(0, Math.round(v*250*(1-load*0.85)));
+  const amp=(v/6)*(0.3+load*2.2);
+  const temp=Math.round(25+amp*amp*1.8);
+  $('rpm').textContent=rpm;
+  $('amp').textContent=amp.toFixed(1);
+  $('temp').textContent=temp;
+  $('warn').style.display=(load>0.85&&v>6)?'block':'none';
+}
+$('voltage').addEventListener('input',update);
+$('load').addEventListener('input',update);
+update();
+</script>
+</body>
+</html>
